@@ -58,10 +58,10 @@ func MaterializeBody(ctx context.Context, p *Part) error {
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrTransfer, err)
 	}
-	p.Body = decoded
 	label := CharsetLabel(p.Headers)
 	out, err := charset.Decode(ctx, decoded, label)
 	if err != nil {
+		// 整链失败：不得把半截 transfer 结果落到 Part.Body，保持原样返回。
 		return fmt.Errorf("%w: %v", ErrCharset, err)
 	}
 	p.Body = append([]byte(nil), out...)

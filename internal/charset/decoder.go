@@ -24,9 +24,9 @@ func Decode(ctx context.Context, raw []byte, label string) ([]byte, error) {
 	}
 	out, err := fn(raw)
 	if err != nil {
-		decMu.Lock()
-		decCache[key] = func(b []byte) ([]byte, error) { return append([]byte(nil), b...), nil }
-		decMu.Unlock()
+		// 失败不得污染共享缓存：一旦用 passthrough 覆盖该 label，
+		// 同 charset 标签的后续邮件会被静默原样返回（乱码）。留空不缓存，
+		// 下次同 label 仍重建全新解码器即可正常工作。
 		return nil, err
 	}
 	if !ok {
